@@ -6,6 +6,8 @@
   <img src="docs/home-phone.jpg" height="340" alt="Dashboard on a phone, with demo data">
 </p>
 
+<p align="center"><a href="https://mywallet.skdev.tech/preview/film-f69ef80d/"><b>▶ Watch the film (2:43, English and Chinese)</b></a></p>
+
 You host it yourself. Say "lunch, chicken rice $5.50" to your AI and both the expense and the meal are saved; ask "where did my money go this month?" and it answers from your own records. The AI connects through [MCP](https://modelcontextprotocol.io), so there is no AI key in the app and no extra AI bill.
 
 ## What it does
@@ -18,6 +20,8 @@ You host it yourself. Say "lunch, chicken rice $5.50" to your AI and both the ex
 - English and Chinese, light and dark, phone and computer
 
 ## How it fits together
+
+<p align="center"><img src="docs/how-it-works.jpg" width="520" alt="The web app and your AI both use the MCP server and data API, which stores encrypted records in PostgreSQL. A market data server fetches public prices. Firebase handles sign-in only."></p>
 
 | Folder | What it is |
 |---|---|
@@ -63,6 +67,12 @@ See [SECURITY.md](SECURITY.md) for how accounts are kept apart.
 
 - **Prices** come from Yahoo Finance and Nasdaq web endpoints that are not official APIs. They may stop working, and their terms may not allow your use. Check before offering this to others, or plug in a licensed source (`mcp/src/prices.ts`, `web/server/index.js`).
 - The app is for keeping your own records. It gives **no financial or medical advice**.
+
+## How it was built
+
+It began in March 2026 as a simple money tracker. Since October 2026 it has been built from a phone: Claude Code runs on a VPS, and Claude Remote Control connects the phone to it. The AI wrote the code and ran the tests; a person chose what to build, reviewed each preview and approved each release.
+
+<p align="center"><img src="docs/how-it-was-built.jpg" width="520" alt="Seven steps between the phone and Claude Code on the server: describe, plan, decide, build and test, review, approve, ship."></p>
 
 ## Development
 
