@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens. Palette colours (gray-*, blue-* …) are themed in tailwind.config.js. */
+:root {
+  color-scheme: light;
+  --bg: #f3f4fa;
+  --glow-1: rgba(99, 132, 255, 0.20);
+  --glow-2: rgba(168, 107, 255, 0.16);
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.88);
+  --line: rgba(15, 23, 42, 0.08);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+  --solid: #ffffff;
+  --chart-grid: rgba(15, 23, 42, 0.08);
+  --scroll-thumb: #cbd5e1;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #07080d;
+  --glow-1: rgba(72, 108, 255, 0.24);
+  --glow-2: rgba(150, 84, 255, 0.20);
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-strong: rgba(18, 20, 30, 0.82);
+  --line: rgba(255, 255, 255, 0.09);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 20px 40px -20px rgba(0, 0, 0, 0.7);
+  --solid: #141722;
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --scroll-thumb: #343949;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-gray-800 antialiased;
+    background-color: var(--bg);
+  }
+
+  /* Soft colour glow behind the whole app */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 45% at 12% 0%, var(--glow-1), transparent 70%),
+      radial-gradient(50% 40% at 95% 8%, var(--glow-2), transparent 70%);
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
+
+  /* Pages not yet redesigned use plain white cards and dark chips; keep them readable in the dark theme */
+  .dark .bg-white { background-color: var(--solid); }
+  .dark .hover\:bg-white:hover { background-color: var(--solid); }
+  .dark .bg-gray-800, .dark .bg-gray-900 { background-color: #262a38; }
+  .dark .hover\:bg-black:hover { background-color: #343949; }
+  /* Always-dark gradient cards (Stocks summary): palette inversion would turn them white under white text */
+  .dark .from-gray-900 { background-image: linear-gradient(to right, #1a1d29, #232736); }
+  .dark .from-gray-900 .border-gray-700 { border-color: var(--line); }
+  .dark .from-gray-900 .text-gray-300 { color: rgb(var(--c-gray-600)); }
+  .dark input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  .dark select,
+  .dark textarea {
+    background-color: rgb(255 255 255 / 0.05);
+    color: rgb(var(--c-gray-800));
+  }
+  .dark input::placeholder, .dark textarea::placeholder { color: rgb(var(--c-gray-400)); }
+}
+
+@layer components {
+  /* Translucent card */
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    @apply rounded-3xl;
+  }
+
+  /* Bars and menus that float over scrolling content need more opacity */
+  .glass-strong {
+    background: var(--glass-strong);
+    border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+
+  .hairline { border-color: var(--line); }
+
+  .accent-gradient { background-image: linear-gradient(135deg, #4f7dff 0%, #8b5cf6 100%); }
+
+  .accent-text {
+    background-image: linear-gradient(135deg, #4f7dff 0%, #8b5cf6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Placeholder block shown while numbers are still loading */
+  .skeleton {
+    border-radius: 0.75rem;
+    background: linear-gradient(90deg, var(--line) 25%, rgb(var(--c-gray-300) / 0.35) 50%, var(--line) 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

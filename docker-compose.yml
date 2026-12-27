@@ -1,0 +1,74 @@
+name: myai-life
+
+services:
+  # The web app (nginx). /api goes to `backend`
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_DB_API_URL: ${MCP_URL:-http://localhost:3000}/api/db
+        VITE_FIREBASE_API_KEY: ${FIREBASE_API_KEY:?set FIREBASE_API_KEY in .env}
+        VITE_FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN:?set FIREBASE_AUTH_DOMAIN in .env}
+        VITE_FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?set FIREBASE_PROJECT_ID in .env}
+        VITE_FIREBASE_APP_ID: ${FIREBASE_APP_ID:-}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+
+  # Market data for the web app. Not reachable from outside
+  backend:
+    build: ./web/server
+    restart: unless-stopped
+    environment:
+      ALLOWED_ORIGIN: ${WEB_URL:-http://localhost:8080}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+      ACCOUNT_API_URL: http://mcp:3000/api/account
+      AI_ALLOWED_UIDS: ${AI_ALLOWED_UIDS:-}
+      VERIFIER_TOKEN: ${VERIFIER_TOKEN:-}
+    depends_on:
+      - mcp
+
+  # MCP tools for the AI, sign-in for members, and the data API of the web app
+  mcp:
+    build: ./mcp
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgres://myailife:${POSTGRES_PASSWORD}@db:5432/myailife
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+      TARGET_USER_ID: ${OWNER_UID:?set OWNER_UID in .env}
+      MW_PRIVACY_KEY: ${OWNER_PRIVACY_KEY:?set OWNER_PRIVACY_KEY in .env}
+      MCP_API_KEY: ${MCP_API_KEY:?set MCP_API_KEY in .env}
+      MULTI_USER: "on"
+      DATA_MASTER_KEY: ${DATA_MASTER_KEY:?set DATA_MASTER_KEY in .env}
+      PUBLIC_URL: ${MCP_URL:-http://localhost:3000}
+      WEB_URL: ${WEB_URL:-http://localhost:8080}
+      DB_CORS_ORIGINS: ${WEB_URL:-http://localhost:8080}
+      INVEST_CHECKER: ${INVEST_CHECKER:-off}
+      HOLIDAY_SYNC: ${HOLIDAY_SYNC:-off}
+      VERIFIER_TOKEN: ${VERIFIER_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # No published port: only `mcp` reaches it
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: myailife
+      POSTGRES_USER: myailife
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myailife -d myailife"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:

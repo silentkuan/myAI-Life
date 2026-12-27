@@ -1,0 +1,20 @@
+[Unit]
+Description=myAI-Life Claude market-data checker
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+# VERIFIER_TOKEN (shared with the backend via /opt/myai-life/.env)
+EnvironmentFile=/etc/claude-verifier.env
+ExecStart=/usr/bin/node /opt/myai-life/web/claude-verifier/server.cjs
+Restart=on-failure
+RestartSec=10
+# The user whose Claude CLI is signed in; set CLAUDE_BIN if `claude` is not on the PATH
+User=YOUR_USER
+RuntimeDirectory=claude-verifier
+Environment=CLAUDE_BIN=/home/YOUR_USER/.local/bin/claude
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

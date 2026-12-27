@@ -1,0 +1,10 @@
+# Optional: lets the containers reach the Claude checker on the host. See web/claude-verifier/README.md
+services:
+  backend:
+    environment:
+      VERIFIER_SOCKET: /run/claude-verifier/verifier.sock
+    volumes:
+      - /run/claude-verifier:/run/claude-verifier
+  mcp:
+    volumes:
+      - /run/claude-verifier:/run/claude-verifier
