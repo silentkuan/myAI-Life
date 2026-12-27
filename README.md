@@ -77,3 +77,7 @@ Tests: `cd mcp && npx tsx scripts/test-invest-plan.ts`; `mcp/scripts/test-multi-
 `mcp/scripts/backup-db.sh` makes database backups. Keep a copy of `.env` as well: a backup is useless without the keys.
 
 Third-party material is listed in [NOTICE.md](NOTICE.md).
+
+## Licence
+
+[GNU Affero General Public License v3.0](LICENSE). You may use, change and share it. If you run a changed version as a service for others, you must offer them its source code.
